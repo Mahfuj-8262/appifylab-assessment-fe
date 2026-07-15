@@ -1,12 +1,3 @@
-// API client for the Appifylab .NET backend.
-// - Access token (short-lived JWT) is kept in memory only.
-// - The durable credential is the httpOnly `refreshToken` cookie the backend sets
-//   on /api/auth/*; we send it with `credentials: 'include'`.
-// - On a 401 we transparently refresh once and retry the request.
-//
-// The dev backend allows CORS only from http://localhost:3000, so run the CRA
-// dev server on port 3000 (its default).
-
 const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5049';
 
 let accessToken = null;
@@ -41,7 +32,6 @@ export function getCachedUser() {
   }
 }
 
-// Post/comment images come back as backend-relative paths (e.g. "/uploads/x.png").
 export function mediaUrl(path) {
   return path ? API_BASE + path : null;
 }
@@ -52,7 +42,6 @@ async function toError(res, fallback) {
     const data = await res.json();
     if (data && data.message) message = data.message;
   } catch {
-    /* non-JSON body — keep the fallback message */
   }
   return new Error(message);
 }
@@ -92,7 +81,6 @@ function rawFetch(path, opts, token) {
   return fetch(`${API_BASE}${path}`, { ...opts, headers, credentials: 'include' });
 }
 
-// Authenticated request with a single transparent refresh-and-retry on 401.
 async function authFetch(path, opts = {}) {
   if (!accessToken) await refreshSession();
   let res = await rawFetch(path, opts, accessToken);
@@ -106,8 +94,7 @@ async function authFetch(path, opts = {}) {
   }
   return res;
 }
-
-// ---- Auth ----
+////////////
 
 export async function register(payload) {
   const res = await fetch(`${API_BASE}/api/auth/register`, {
@@ -147,8 +134,7 @@ export async function logout() {
   }
 }
 
-// ---- Posts / comments ----
-
+/////////////////////////
 export async function getFeed(cursor) {
   const qs = new URLSearchParams();
   if (cursor) qs.set('cursor', cursor);
@@ -171,7 +157,7 @@ export async function createPost({ content, visibility, imageFile }) {
 export async function togglePostLike(postId) {
   const res = await authFetch(`/api/posts/${postId}/like`, { method: 'POST' });
   if (!res.ok) throw await toError(res, 'Could not update like.');
-  return res.json(); // { liked: boolean }
+  return res.json(); 
 }
 
 export async function getComments(postId) {
@@ -192,7 +178,7 @@ export async function addComment(postId, content, parentCommentId) {
 export async function toggleCommentLike(commentId) {
   const res = await authFetch(`/api/comments/${commentId}/like`, { method: 'POST' });
   if (!res.ok) throw await toError(res, 'Could not update like.');
-  return res.json(); // { liked: boolean }
+  return res.json(); 
 }
 
 export async function deletePost(postId) {

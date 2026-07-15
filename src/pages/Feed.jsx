@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import * as api from "../api";
 
-// PostVisibility enum from the API is serialized as an int (0 = Public, 1 = Private).
 const VIS = { 0: "Public", 1: "Private" };
 
 function timeAgo(iso) {
@@ -22,7 +21,6 @@ function timeAgo(iso) {
   return "just now";
 }
 
-// "Who liked" — builds a readable summary from the (max-5) preview + total count.
 function likedByText(likers, likeCount) {
   if (!likeCount) return "";
   const names = (likers || []).map((l) => `${l.firstName} ${l.lastName}`);
@@ -31,9 +29,7 @@ function likedByText(likers, likeCount) {
   return `Liked by ${names.join(", ")} and ${likeCount - names.length} more`;
 }
 
-// Feed page — dynamic, backed by the API. The layout chrome (dark-mode switch,
-// nav, create-post box) is the converted template markup; posts/comments are
-// rendered from data. Everything stays in this single file (no sub-components).
+
 export default function Feed() {
   const navigate = useNavigate();
   const user = api.getCachedUser() || {};
@@ -49,31 +45,28 @@ export default function Feed() {
     font: "inherit",
   };
 
-  // layout chrome state (was assets/js/custom.js)
   const [darkMode, setDarkMode] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
-  // feed
+  
   const [posts, setPosts] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [feedError, setFeedError] = useState("");
 
-  // create-post
   const [content, setContent] = useState("");
   const [visibility, setVisibility] = useState("Public");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
   const [posting, setPosting] = useState(false);
 
-  // per-post interaction
-  const [openMenu, setOpenMenu] = useState(null); // postId whose "..." menu is open
-  const [openComments, setOpenComments] = useState(null); // postId whose thread is open
-  const [commentsByPost, setCommentsByPost] = useState({}); // postId -> CommentResponse[]
-  const [commentDrafts, setCommentDrafts] = useState({}); // postId -> text
-  const [replyOpen, setReplyOpen] = useState(null); // commentId being replied to
-  const [replyDrafts, setReplyDrafts] = useState({}); // commentId -> text
+  const [openMenu, setOpenMenu] = useState(null); 
+  const [openComments, setOpenComments] = useState(null); 
+  const [commentsByPost, setCommentsByPost] = useState({}); 
+  const [commentDrafts, setCommentDrafts] = useState({});
+  const [replyOpen, setReplyOpen] = useState(null); 
+  const [replyDrafts, setReplyDrafts] = useState({}); 
 
   const toggleDark = () => setDarkMode((v) => !v);
   const toggleProfile = () => setProfileOpen((v) => !v);
@@ -83,7 +76,6 @@ export default function Feed() {
     try {
       await api.logout();
     } catch (_) {
-      /* ignore — clear client state regardless */
     }
     navigate("/login");
   };
@@ -137,7 +129,7 @@ export default function Feed() {
     setPosting(true);
     try {
       const created = await api.createPost({ content: content.trim(), visibility, imageFile });
-      setPosts((prev) => [created, ...prev]); // newest first
+      setPosts((prev) => [created, ...prev]); 
       setContent("");
       setVisibility("Public");
       clearImage();
@@ -187,7 +179,6 @@ export default function Feed() {
       const data = await api.getComments(postId);
       setCommentsByPost((m) => ({ ...m, [postId]: data }));
     } catch (_) {
-      /* keep whatever is currently shown */
     }
   };
 
@@ -246,7 +237,6 @@ export default function Feed() {
     }
   };
 
-  // A comment (and, recursively, its replies).
   function renderComment(postId, c, depth) {
     const mine = c.author.userId === user.userId;
     const likedText = likedByText(c.likersPreview, c.likeCount);
@@ -348,7 +338,6 @@ export default function Feed() {
     );
   }
 
-  // A single post card.
   function renderPost(post) {
     const comments = commentsByPost[post.id] || [];
     const mine = post.author.userId === user.userId;
@@ -624,7 +613,6 @@ export default function Feed() {
 					</div>
 				</div>
 			</nav>
-        {/* Main Layout Structure */}
         <div className="container _custom_container">
           <div className="_layout_inner_wrap">
             <div className="row">

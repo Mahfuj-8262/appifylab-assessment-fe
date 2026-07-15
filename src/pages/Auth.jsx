@@ -2,12 +2,7 @@ import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as api from '../api';
 
-// Auth page — login.html and registration.html merged into a single page.
-// The route drives which view shows (/login vs /register); the background shapes
-// are shared. Registration collects first name, last name, email and password
-// as required by the task (the template only shipped email/password/repeat).
-// NOTE: submit is a placeholder that just marks the session locally — the real
-// login/register API calls are wired in the backend-integration step.
+
 export default function Auth() {
   const location = useLocation();
   const navigate = useNavigate();
